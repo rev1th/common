@@ -13,21 +13,21 @@ def find_root(
 ) -> float:
     if f_prime:
         solver = optimize.root_scalar(
-                f=error_f,
-                args=args,
-                x0=init_guess,
-                fprime=f_prime,
-                method='newton',
-            )
+            f=error_f,
+            args=args,
+            x0=init_guess,
+            fprime=f_prime,
+            method='newton',
+        )
     else:
         try:
             assert len(bracket) == 2, f"Lower and Upper bounds expected in bracket for solver {bracket}"
             solver = optimize.root_scalar(
-                    f=error_f,
-                    args=args,
-                    bracket=bracket,
-                    method='brentq',
-                )
+                f=error_f,
+                args=args,
+                bracket=bracket,
+                method='brentq',
+            )
         except Exception as e:
             if abs(error_f(bracket[1], *args)) <= ROOT_TOLERANCE:
                 logger.error(f"Solver failed but using {bracket[1]}")
@@ -41,10 +41,12 @@ def find_root(
 # unbounded: CG (conjugate gradient), BFGS, L-BFGS-B, TNC (truncated Newton), 
 # unreliable: COBYLA (Constrained Linear), SLSQP (Sequential Least Squares)
 # Jacobian required: Newton-CG, dogleg, trust-ncg, trust-exact, trust-krylov
-def find_fit(cost_f, init_guess: list[float],
-             args: tuple[any] = (), method: str = None,
-             jacobian=None,
-             bounds=None, **kwargs) -> list[float]:
+def find_fit(
+    cost_f, init_guess: list[float],
+    args: tuple[any] = (), method: str = None,
+    jacobian=None,
+    bounds=None, **kwargs
+) -> list[float]:
     start = time.time()
     if method is None and jacobian is None and bounds:
         method='Nelder-Mead'

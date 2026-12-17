@@ -1,5 +1,4 @@
 from enum import StrEnum
-from typing import Optional
 import holidays
 import numpy as np
 
@@ -32,10 +31,8 @@ class CalendarContext(object):
                 hols = list(holidays.country_holidays(subcals[0], years = self._years).keys())
         self._bdc_map[calendar] = np.busdaycalendar(holidays=hols)
     
-    def get_bdc(self, calendar: Optional[CalendarID | str]) -> Optional[np.busdaycalendar]:
-        if not calendar:
-            return None
-        elif isinstance(calendar, CalendarID):
+    def get_bdc(self, calendar: CalendarID | str) -> np.busdaycalendar:
+        if isinstance(calendar, CalendarID):
             return self.get_bdc(calendar.value)
         elif calendar not in self._bdc_map:
             self.set_bdc(calendar)

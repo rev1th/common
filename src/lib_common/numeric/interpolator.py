@@ -59,6 +59,7 @@ class Linear(Interpolator):
     def get_value(self, x: float) -> float:
         super()._get_value(x)
 
+        # handle extrapolation using slope at end points
         if x > self._xs[-1]:
             slope = (self._ys[-1] - self._ys[-2]) / (self._xs[-1] - self._xs[-2])
             return self._ys[-1] + slope * (x-self._xs[-1])
@@ -69,15 +70,19 @@ class Linear(Interpolator):
         return self._ys[ih-1] + slope * (x - self._xs[ih-1])
 
 
-@dataclass
-class LogLinear(Linear):
+# Mixin applying a log transform delegating to the base interpolator and exp() on the out
+class LogTransformMixin:
 
     def __post_init__(self, xy_init):
         xly_init = [(x, np.log(y)) for x, y in xy_init]
         super().__post_init__(xly_init)
-    
+
     def get_value(self, x: float) -> float:
         return np.exp(super().get_value(x))
+
+@dataclass
+class LogLinear(LogTransformMixin, Linear):
+    pass
 
 
 # Cubic spline with free ends
@@ -94,14 +99,8 @@ class BSpline(Interpolator):
         return interpolate.splev(x, self.spline_tck)
 
 @dataclass
-class LogBSpline(Interpolator):
-
-    def __post_init__(self, xy_init):
-        xly_init = [(x, np.log(y)) for x, y in xy_init]
-        super().__post_init__(xly_init)
-
-    def get_value(self, x: float) -> float:
-        return np.exp(super().get_value(x))
+class LogBSpline(LogTransformMixin, BSpline):
+    pass
 
 # Natural Cubic spline with f''(x) = 0 at both ends
 @dataclass
@@ -120,12 +119,6 @@ class CubicSplineNatural(Interpolator):
 
 # Standard for curve construction
 @dataclass
-class LogCubicSplineNatural(CubicSplineNatural):
-
-    def __post_init__(self, xy_init):
-        xly_init = [(x, np.log(y)) for x, y in xy_init]
-        super().__post_init__(xly_init)
-
-    def get_value(self, x: float) -> float:
-        return np.exp(super().get_value(x))
+class LogCubicSplineNatural(LogTransformMixin, CubicSplineNatural):
+    pass
 

@@ -2,8 +2,9 @@ from enum import StrEnum
 import datetime as dtm
 import numpy as np
 
-from .tenor import Tenor, BDayAdjust
-from .roll import RollConvention
+from .tenor import Tenor
+from .bconvention import BDayConvention
+from .roll import RollConventionType
 
 _UNIT_DCF = {
     'A': 1.0,
@@ -47,17 +48,20 @@ class Frequency(StrEnum):
         except KeyError:
             raise RuntimeError(f'Invalid coupon frequency {self.value}')
     
-    def generate_schedule(self, start: dtm.date | Tenor, end: dtm.date | Tenor,
-                          ref_date: dtm.date = None,
-                          bd_adjust = BDayAdjust(),
-                          roll_convention = RollConvention(),
-                          step_backward = True,
-                          extend_last = False) -> list[dtm.date]:
-        start_date = start if isinstance(start, dtm.date) else start.get_date(ref_date)
-        end_date = end if isinstance(end, dtm.date) else end.get_date(start_date)
+    def generate_schedule(
+        self, start: dtm.date | Tenor, end: dtm.date | Tenor,
+        ref_date: dtm.date | None = None,
+        bd_convention: BDayConvention | None = None,
+        roll_convention: RollConventionType | None = None,
+        step_backward = True,
+        extend_last = False
+    ) -> list[dtm.date]:
+        start_date = start if isinstance(start, dtm.date) else start.get_bdate(ref_date, bd_convention)
+        end_date = end if isinstance(end, dtm.date) else end.get_bdate(start_date, bd_convention)
         return self.to_tenor(backward=step_backward).generate_series(
-            start_date, end_date, roll_convention=roll_convention,
-            step_backward=step_backward, bd_adjust=bd_adjust, extend_last=extend_last)
+            start_date, end_date,
+            bd_convention=bd_convention, roll_convention=roll_convention,
+            step_backward=step_backward, extend_last=extend_last)
 
 
 class Compounding(StrEnum):

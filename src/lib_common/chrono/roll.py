@@ -1,4 +1,3 @@
-from pydantic.dataclasses import dataclass
 from enum import StrEnum
 import datetime as dtm
 from pandas.tseries.offsets import MonthEnd
@@ -17,15 +16,9 @@ def get_rolled_date(roll_type: RollConventionType, date: dtm.date) -> dtm.date:
         case RollConventionType.IMM:
             raise NotImplementedError('IMM roll not implemented')
 
-@dataclass
-class RollConvention:
-    _type: RollConventionType | None = None
+# Returns a date -> date callable, no-op when arg is None.
+def get_date_fn(roll_type: RollConventionType | None):
+    if roll_type is None:
+        return (lambda date: date)
+    return (lambda date: get_rolled_date(roll_type, date))
 
-    def is_eom(self):
-        return self._type == RollConventionType.EndOfMonth
-
-    def get_date(self, date: dtm.date) -> dtm.date:
-        if self._type:
-            return get_rolled_date(self._type, date)
-        else:
-            return date

@@ -1,4 +1,5 @@
 import sqlite3
+import pandas as pd
 import logging
 
 logger = logging.Logger(__name__)
@@ -18,6 +19,15 @@ def fetch(query: str, filename: str, count: int = 0):
             res = exec_obj.fetchall()
     except Exception as ex:
         raise RuntimeError(f'Fetch failed: {ex}')
+    connect.close()
+    return res
+
+def fetch_df(query: str, filename: str):
+    connect = sqlite3.connect(filename)
+    try:
+        res = pd.read_sql_query(query, connect)
+    except Exception as ex:
+        raise RuntimeError(f'Fetch failed: {ex}') from ex
     connect.close()
     return res
 
